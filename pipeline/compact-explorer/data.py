@@ -381,14 +381,17 @@ def main():
     prev = collections.defaultdict(list)
     for r in old:
         if r.get("named", True) and r.get("label"):
-            prev[r["depth"]].append([r["label"], r["x"], merc(r["y"])])
+            prev[r["depth"]].append([r["label"], r["x"], merc(r["y"]), r["id"]])
     june_levels = read(data / "june-map/regions.json.gz")["levels"]
     for plane, levels in [
         ("previous", [prev[k] for k in sorted(prev)]),
         (
             "june",
             [
-                [[r["label"], r["x"], r["y"]] for r in level["regions"]]
+                [
+                    [r["label"], r["x"], r["y"], r["key"], r["detail"]]
+                    for r in level["regions"]
+                ]
                 for level in june_levels
             ],
         ),

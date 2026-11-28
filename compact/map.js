@@ -16,6 +16,8 @@ export class Sky {
     this.images = new Map();
     this.labels = new Map();
     this.papers = new Papers();
+    this.regionHits = [];
+    this.paperBuffer = null;
     this.pointers = new Map();
     this.filter = null;
     this.selected = null;
@@ -60,7 +62,7 @@ export class Sky {
     this.dpr = Math.min(devicePixelRatio || 1, 3);
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
-    this.redraw();
+    this.changed();
   }
   get spec() {
     return this.index.maps[this.plane];
@@ -146,8 +148,33 @@ export class Sky {
     this.cy += y - yy;
     this.changed();
   }
+  schedulePapers() {
+    clearTimeout(this.paperTimer);
+    this.paperBuffer = null;
+    if (!this.layers.paper || !this.w || this.zoom < 42) return;
+    const version = this.viewVersion,
+      [left, top] = this.world(0, 0),
+      [right, bottom] = this.world(this.w, this.h);
+    this.paperTimer = setTimeout(async () => {
+      try {
+        const points = await this.papers.visible(this.plane, [
+          left,
+          bottom,
+          right,
+          top,
+        ]);
+        if (version === this.viewVersion && this.layers.paper) {
+          this.paperBuffer = points;
+          this.redraw();
+        }
+      } catch {
+        /* Raster tiles remain available when a paper shard fails. */
+      }
+    }, 180);
+  }
   changed() {
     this.viewVersion++;
+    this.schedulePapers();
     if (this.tip) this.tip.hidden = true;
     this.redraw();
   }
@@ -245,7 +272,7 @@ export class Sky {
     ctx.font = "500 " + (this.w < 480 ? 10 : 12) + "px system-ui";
     ctx.textAlign = "center";
     ctx.lineJoin = "round";
-    for (const [name, x, y] of entries) {
+    for (const [name, x, y, ...tag] of entries) {
       const [sx, sy] = this.screen(x, y);
       if (sx < 20 || sy < 20 || sy > this.h - 15 || sx > this.w - 20) continue;
       const parts = name.split(" "),
@@ -271,6 +298,7 @@ export class Sky {
       )
         continue;
       seen.push(r);
+      this.regionHits.push({ bounds: r, name, tag });
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#122125da";
       ctx.fillStyle = "#dae6dd";
@@ -305,9 +333,28 @@ export class Sky {
     c.fillRect(0, 0, this.w, this.h);
     if (this.layers.paper) {
       c.globalAlpha = this.layers.lean ? 0.71 : 1;
-      this.tiles();
+      if (this.paperBuffer?.length) {
+        const size = Math.min(3.4, 1.4 + Math.log2(this.zoom / 42 + 1) * 0.22);
+        const paths = new Map();
+        for (const p of this.paperBuffer) {
+          const [x, y] = this.screen(p.x, p.y);
+          let path = paths.get(p.color);
+          if (!path) {
+            path = new Path2D();
+            paths.set(p.color, path);
+          }
+          path.moveTo(x + size, y);
+          path.arc(x, y, size, 0, Math.PI * 2);
+        }
+        for (const [color, path] of paths) {
+          c.fillStyle = color;
+          c.fill(path);
+        }
+      } else this.tiles();
       c.globalAlpha = 1;
     }
+    this.regionHits = [];
+    this.view.dataset.paperPoints = String(this.paperBuffer?.length || 0);
     if (this.layers.region) this.regionLabels();
     this.hits = [];
     if (this.layers.lean) {
@@ -383,6 +430,19 @@ export class Sky {
     if (h) {
       if (h.n === 1 || nearest) this.events.select(h.i);
       else this.events.group(h);
+      return;
+    }
+    const label = this.regionHits.find(
+      ({ bounds: [l, t, r, b] }) => l <= x && x <= r && t <= y && y <= b,
+    );
+    if (label) {
+      const v = this.viewVersion;
+      try {
+        const region = await this.papers.region(this.plane, label.tag);
+        if (v === this.viewVersion) this.events.region(region);
+      } catch {
+        this.events.status("Region details could not be loaded.");
+      }
       return;
     }
     if (!this.layers.paper) return;

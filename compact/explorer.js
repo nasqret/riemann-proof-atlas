@@ -131,6 +131,7 @@ async function start() {
     select: (i) => select(i),
     group: showGroup,
     paper: showPaper,
+    region: showRegion,
     status,
     name,
   });
@@ -335,6 +336,30 @@ async function start() {
     view = "group";
     group = { anchor: hit.anchor, ids: Array.from(hit.ids) };
     renderGroup();
+    scrollPanel(true);
+  }
+  function showRegion(r) {
+    delete panel.dataset.id;
+    token++;
+    clearSearch();
+    selected = null;
+    sky.selected = null;
+    sky.redraw();
+    address();
+    view = "region";
+    const papers = (r.samples || []).filter((p) => paperURL(p.id));
+    panel.innerHTML =
+      section(
+        "",
+        back +
+          `<h1>${esc(r.label)}</h1>${Number.isInteger(r.count) ? `<p class="meta">${fmt(r.count)} papers in this region</p>` : ""}${r.summary ? `<p>${esc(r.summary)}</p>` : ""}`,
+      ) +
+      (papers.length
+        ? section(
+            "Papers in this region",
+            list(papers.map((p) => link(paperURL(p.id), p.title))),
+          )
+        : "");
     scrollPanel(true);
   }
   function showPaper(p) {
