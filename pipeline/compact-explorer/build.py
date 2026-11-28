@@ -83,6 +83,11 @@ def main():
         + "/grh-compact/src"
     )
     counts = ix["counts"]
+    writeup = ix.get("writeup")
+    index_link = link(BROWSE + "declarations.json", "Declaration index")
+    if writeup:
+        pinned = f"https://github.com/nasqret/riemann-rev/blob/{writeup['commit']}/writeup/browse/declarations.json"
+        index_link = link(pinned, f"Declaration index · write-up edition {writeup['edition']}")
     stamp = f'<small class="buildstamp"><time datetime="{date}">{date}</time> · {link(COMMIT + rev, rev[:7])}</small>'
 
     def foot(p=""):
@@ -110,11 +115,10 @@ def main():
         src, dest = FRONTEND / filename, site / "compact" / filename
         if src.resolve() != dest.resolve():
             shutil.copyfile(src, dest)
-    put(
-        "compact/release.json",
-        json.dumps({"date": date, "revision": rev, "code": lean, "colors": COLORS})
-        + "\n",
-    )
+    release_info = {"date": date, "revision": rev, "code": lean, "colors": COLORS}
+    if writeup:
+        release_info["writeup"] = writeup
+    put("compact/release.json", json.dumps(release_info) + "\n")
     legend = "".join(
         f'<button data-ch="{i}" aria-pressed="false"><i class="swatch" style="--swatch:{color}"></i><span>{es(ch)}</span></button>'
         for i, (color, ch) in enumerate(
@@ -227,7 +231,7 @@ def main():
         ),
         (
             "Where declarations sit",
-            f"<p>The explorer combines {counts['commands']:,} earlier plotted commands with the {counts['directory']:,} declarations in the write-up index. Its {counts['plotted']:,} entries share {counts['anchors']} reference papers. Types, explicit source identifiers, neighbouring source declarations and imported modules provide different kinds of placement evidence. Each card names its basis. A subject position helps locate related material; a source reference can be inspected in the code.</p><p>The eight chapter colours follow the write-up. Grey marks background or uncatalogued commands. A group takes its most frequent chapter colour, including grey. Zoom separates individual declarations. Their display offsets stay fixed in world coordinates.</p><p>{link(BROWSE + 'declarations.json', 'Declaration index')} · {link(tree, 'Pinned Lean source')} · {link('data/time-map/external/verification.json', 'Earlier placement audit')}</p>",
+            f"<p>The explorer combines {counts['commands']:,} earlier plotted commands with the {counts['directory']:,} declarations in the write-up index. Its {counts['plotted']:,} entries share {counts['anchors']} reference papers. Types, explicit source identifiers, neighbouring source declarations and imported modules provide different kinds of placement evidence. Each card names its basis. A subject position helps locate related material; a source reference can be inspected in the code.</p><p>The eight chapter colours follow the write-up. Grey marks background or uncatalogued commands. A group takes its most frequent chapter colour, including grey. Zoom separates individual declarations. Their display offsets stay fixed in world coordinates.</p><p>{index_link} · {link(tree, 'Pinned Lean source')} · {link('data/time-map/external/verification.json', 'Earlier placement audit')}</p>",
         ),
         (
             "Credits and licences",

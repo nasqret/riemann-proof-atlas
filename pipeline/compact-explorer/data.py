@@ -63,11 +63,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ["site", "index", "census", "source", "report"]:
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--writeup-release", type=Path, help="Published write-up edition, commit and index SHA-256")
     args = parser.parse_args()
     data = args.site / "data"
     ext = data / "time-map/external"
     out = args.site / "compact/data"
-    d1 = read(args.index)
+    index_bytes = args.index.read_bytes()
+    index_hash = hashlib.sha256(index_bytes).hexdigest()
+    writeup = read(args.writeup_release) if args.writeup_release else None
+    if writeup is not None:
+        if (writeup.get("indexSHA256") != index_hash
+                or not re.fullmatch(r"[0-9a-f]{40}", writeup.get("commit", ""))
+                or type(writeup.get("edition")) is not int or writeup["edition"] < 1):
+            parser.error("The declaration index or edition does not match the write-up release")
+    d1 = json.loads(gzip.decompress(index_bytes) if args.index.suffix == ".gz" else index_bytes)
     source_index = read(ext / "index.json")
     census = read(args.census)
     snap = next(
@@ -337,7 +346,7 @@ def main():
     }
     stamp = {
         "artifact": d1["artifact"],
-        "d1SHA256": hashlib.sha256(args.index.read_bytes()).hexdigest(),
+        "d1SHA256": index_hash,
         "browse": "https://nasqret.github.io/riemann-rev/writeup/browse/",
         "modules": list(module_ids),
         "kinds": kinds,
@@ -358,6 +367,8 @@ def main():
             for id, name in zip(root_ids, root_labels)
         ],
     }
+    if writeup is not None:
+        stamp["writeup"] = writeup
     maps = []
     for key, manifest, world, count, tiles in [
         ("previous", base, base["world"], base["paper_count"], base["tiles"]),
