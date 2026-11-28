@@ -192,7 +192,7 @@ async function start() {
         )
       )[i % ix.stride];
       if (task !== token) return;
-      const [src, unit, proof, notes, basis, refs, first, last] = d,
+      const [src, unit, proof, notes, basis, refs, first, last, placement] = d,
         ch = ix.chapters[r[5]],
         uncatalogued = i >= ix.counts.directory;
       let info = "";
@@ -238,9 +238,19 @@ async function start() {
         unit || uncatalogued
           ? link("https://arxiv.org/abs/" + anchor.paper, anchor.title)
           : esc(anchor.title);
+      let evidence = "";
+      if (placement?.neighbour != null) {
+        const j = placement.neighbour;
+        evidence = `<p class="dim">Position inherited from ${esc(name(j))}, ${esc(id(j))}.</p>`;
+        if (unit)
+          evidence += `<button class="back" data-select="${j}">Inspect the neighbouring declaration</button>`;
+      } else if (placement?.native) {
+        evidence =
+          '<p class="dim">The previous overlay retains the original declaration coordinates. June Sky uses the shared paper.</p>';
+      }
       const context = section(
         "Map placement",
-        `<p>${esc(route)}. ${anchorText}</p>`,
+        `<p>${esc(route)}. ${anchorText}</p>${evidence}`,
       );
       let references = "";
       if (unit && refs.length)

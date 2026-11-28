@@ -247,6 +247,8 @@ def main():
     kinds = sorted({r["kind"] for r in rows.values()})
     ordered = list(rows)
     offsets = {id: i for i, id in enumerate(ordered)}
+    neighbours = {r["id"]: r["neighbour"] for r in more}
+    native_ids = {legacy[k] for k in natives}
     core = []
     details = []
     stride = 192
@@ -276,6 +278,13 @@ def main():
                 [offsets[k] for k in refs],
                 first,
                 last,
+                *(
+                    [{"neighbour": offsets[neighbours[id]]}]
+                    if id in neighbours
+                    else [{"native": True}]
+                    if id in native_ids
+                    else []
+                ),
             ]
         )
     write(out / "points.json.gz", core)
