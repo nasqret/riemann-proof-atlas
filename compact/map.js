@@ -325,6 +325,15 @@ export class Sky {
       c.stroke();
     }
   }
+  chapterSplit(counts) {
+    const chapters = this.index.chapters;
+    const parts = chapters.map((chapter, i) => ({ chapter, count: counts[i] }))
+      .filter(part => part.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .map(({ chapter, count }) => `${fmt(count)} in Chapter ${chapter.numeral}`);
+    parts.push(`${fmt(counts[chapters.length])} background`);
+    return parts.join(", ");
+  }
   draw() {
     if (!this.w) return;
     const c = this.ctx;
@@ -332,7 +341,8 @@ export class Sky {
     c.fillStyle = "#101b21";
     c.fillRect(0, 0, this.w, this.h);
     if (this.layers.paper) {
-      c.globalAlpha = this.layers.lean ? 0.71 : 1;
+      c.save();
+      c.globalAlpha = this.layers.lean ? 0.45 : 1;
       if (this.paperBuffer?.length) {
         const size = Math.min(3.4, 1.4 + Math.log2(this.zoom / 42 + 1) * 0.22);
         const paths = new Map();
@@ -351,7 +361,13 @@ export class Sky {
           c.fill(path);
         }
       } else this.tiles();
-      c.globalAlpha = 1;
+      if (this.layers.lean) {
+        c.globalCompositeOperation = "saturation";
+        c.globalAlpha = 0.32;
+        c.fillStyle = "#808080";
+        c.fillRect(0, 0, this.w, this.h);
+      }
+      c.restore();
     }
     this.regionHits = [];
     this.view.dataset.paperPoints = String(this.paperBuffer?.length || 0);
@@ -371,20 +387,22 @@ export class Sky {
               [x, y] = this.screen(...this.xy(i));
             if (x < -11 || x > this.w + 11 || y < -11 || y > this.h + 11)
               return;
-            const counts = new Uint32Array(9);
+            const background = this.index.chapters.length;
+            const counts = new Uint32Array(background + 1);
             for (const j of members) counts[this.rows[j][5]]++;
-            let ch = 0;
-            for (let k = 1; k < counts.length; k++)
-              if (counts[k] > counts[ch]) ch = k;
+            let ch = background;
+            for (let k = 0; k < background; k++) {
+              if (counts[k] && (ch === background || counts[k] > counts[ch])) ch = k;
+            }
             const n = members.length,
               r =
                 n === 1
-                  ? ch === 8
+                  ? ch === background
                     ? 3.3
                     : 4.4
                   : Math.min(9, 4.2 + Math.log2(n) * 0.46);
             this.dot(x, y, r, this.colors[ch]);
-            this.hits.push({ x, y, r, ch, i, anchor, ids: members, n });
+            this.hits.push({ x, y, r, ch, i, anchor, ids: members, n, counts });
           },
         );
       if (
@@ -495,7 +513,7 @@ export class Sky {
           this.tip.textContent =
             h.n === 1
               ? this.events.name(h.i)
-              : `${fmt(h.n)} declarations · ${this.index.anchors[h.anchor].topic}`;
+              : `${fmt(h.n)} declarations · ${this.chapterSplit(h.counts)} · ${this.index.anchors[h.anchor].topic}`;
           this.tip.style.left =
             cap(p[0] + 12, 3, Math.max(3, this.w - this.tip.offsetWidth - 4)) +
             "px";

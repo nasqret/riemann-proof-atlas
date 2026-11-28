@@ -62,6 +62,42 @@ def nav(prefix=""):
     return f'<header class="compact-header"><div><a class="brand" href="{prefix}index.html"><i aria-hidden="true">ζ</i><span>Riemann proof atlas</span></a><nav aria-label="Atlas navigation" class="compact-nav">{link(prefix + "index.html", "Explorer")}{link(BROWSE, "The write-up")}{proof}{atlas}</nav></div></header>'
 
 
+def history_descriptions(data, pins, coverage):
+    editions = json.loads((data / "editions/index.json").read_bytes())
+    descriptions = {r["commit"]: r["description"] for r in editions["editions"]}
+    proposals = json.loads((data / "daily/index.json").read_bytes())["proposals"]
+    for proposal in proposals.values():
+        descriptions[proposal["head"]] = proposal["title"] + "."
+        descriptions[proposal["base"]] = "Comparison base for the proposal to " + proposal["title"][:1].lower() + proposal["title"][1:] + "."
+    rows = {r["pin"]: r for r in pins["snapshots"]}
+
+    def compare(pin, previous, reference):
+        delta = coverage[pin]["written"] - coverage[previous]["written"]
+        if not delta:
+            return f"The same number of written commands as {reference}."
+        direction = "fewer" if delta < 0 else "more"
+        return f"{abs(delta):,} {direction} written commands than {reference}."
+
+    for family in ("daily", "readable"):
+        track = pins["tracks"][family]
+        for previous, pin in zip(track, track[1:]):
+            ref = f"the {rows[previous]['day']} capture ({previous[:7]})"
+            descriptions.setdefault(pin, compare(pin, previous, ref))
+    daily = {r["day"]: r["pin"] for r in pins["days"]}
+    for pin, row in rows.items():
+        if row["kind"] == "capture":
+            descriptions[pin] = compare(pin, daily[row["day"]], "the later snapshot that day")
+    descriptions[pins["tracks"]["readable"][0]] = "The readable source tree entered the community register."
+    for pin in pins["tracks"]["sernau"]:
+        row = rows[pin]
+        if row["edition"] == "grh-compact":
+            descriptions[pin] = "The condensed source tree became a separate map edition. " + compare(
+                pin, pins["tracks"]["sernau"][0], "the readable tree at the same commit")
+        else:
+            descriptions[pin] = "The readable Sernau source tree entered the atlas alongside its condensed edition."
+    return descriptions
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--site", type=Path, required=True)
@@ -138,7 +174,7 @@ def main():
         for i, c in enumerate(ix["chapters"])
     )
     overview = f'<section class="panel-section"><h1>The condensed proof</h1><p class="deck">Explore the Lean declarations on two maps of mathematics, then follow an argument into the write-up.</p><div class="stats"><div><strong>{counts["directory"]:,}</strong>indexed declarations</div><div><strong>{len(ix["chapters"])}</strong>chapters</div></div><a class="writeup" href="{BROWSE}"><strong>Read the write-up <span aria-hidden="true">↗</span></strong><small>Each note of the condensed proof beside its structured proofs and its Lean lines.</small></a>{stamp}</section><section class="panel-section"><h2>The final theorems</h2><ul class="roots">{roots}</ul>{stamp}</section><section class="panel-section"><h2>Chapters</h2><ul class="chapter-list">{chs}</ul>{stamp}</section>'
-    body = f'''<main id="main" tabindex="-1" class="explorer"><div id="legacy-notice" role="status" hidden>This link points to an earlier version of the code; the atlas now shows the condensed proof. {link("daily.html", "History")}</div><div class="workspace" id="workspace"><section class="map-column" aria-label="Map of mathematics"><div class="map-top"><div class="map-switch" role="group" aria-label="Map background"><button data-map="previous" aria-pressed="true">Previous overlay</button><button data-map="june" aria-pressed="false">June Sky</button></div><details id="layers" class="layer-menu"><summary>Layers</summary><div><label><input id="lean-layer" type="checkbox" checked> Lean declarations</label><label><input id="paper-layer" type="checkbox" checked> Papers</label><label><input id="region-layer" type="checkbox" checked> Region names</label></div></details></div><div id="viewport" tabindex="0" role="region" aria-label="Interactive mathematics map. Drag to pan, use plus or minus to zoom, D to inspect the nearest declaration."><canvas id="map" aria-hidden="true"></canvas><div class="map-caption"><span class="live-dot"></span><span id="map-label">Previous overlay</span></div><div class="map-tools"><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="fit" aria-label="Fit map" title="Fit map (Home)">⌖</button><button id="fullscreen" aria-label="Full screen" title="Full screen (F)">⛶</button></div><div id="map-tip" role="tooltip" hidden></div><details id="legend" class="legend" open><summary>Chapters on the map</summary><div>{legend}</div></details><div class="scale" id="scale"></div></div><div class="map-credits"><a href="{tree}">Lean source: lsernau/grh-lean · grh-compact · {lean[:7]}</a><span>arXiv · Leland McInnes</span></div></section><div id="divider" tabindex="0" role="separator" aria-label="Resize map and reading panel" aria-orientation="vertical" aria-controls="viewport reader"></div><aside id="reader" aria-label="Proof explorer"><div class="search-bar"><label for="search">Search declarations</label><div><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Lean name or part of a name" autocomplete="off"><kbd>/</kbd></div></div><div id="panel">{overview}</div></aside></div><p id="status" class="sr" role="status"></p><noscript><p>The interactive map requires JavaScript. {link(BROWSE, "Browse the proof, the Lean source and the final theorems")}.</p></noscript></main>'''
+    body = f'''<main id="main" tabindex="-1" class="explorer"><div id="legacy-notice" role="status" hidden>This link points to an earlier version of the code; the atlas now shows the condensed proof. {link("daily.html", "History")}</div><div class="workspace" id="workspace"><section class="map-column" aria-label="Map of mathematics"><div class="map-top"><div class="map-switch" role="group" aria-label="Map background"><button data-map="previous" aria-pressed="true">Previous overlay</button><button data-map="june" aria-pressed="false">June Sky</button></div><details id="layers" class="layer-menu"><summary>Layers</summary><div><label><input id="lean-layer" type="checkbox" checked> Lean declarations</label><label><input id="paper-layer" type="checkbox" checked> Papers</label><label><input id="region-layer" type="checkbox" checked> Region names</label></div></details></div><div id="viewport" tabindex="0" role="region" aria-label="Interactive mathematics map. Drag to pan, use plus or minus to zoom, D to inspect the nearest declaration."><canvas id="map" aria-hidden="true"></canvas><div class="map-caption"><span class="live-dot"></span><span id="map-label">Previous overlay</span></div><div class="map-tools"><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="fit" aria-label="Fit map" title="Fit map (Home)">⌖</button><button id="fullscreen" aria-label="Full screen" title="Full screen (F)">⛶</button></div><div id="map-tip" role="tooltip" hidden></div><details id="legend" class="legend" open><summary>Chapters on the map</summary><div>{legend}</div></details><div class="scale" id="scale"></div></div><div class="map-credits"><a href="{tree}">Lean source: lsernau/grh-lean · grh-compact · {lean[:7]}</a><span>arXiv · Leland McInnes</span></div></section><div id="divider" tabindex="0" role="separator" aria-label="Resize map and reading panel" aria-orientation="vertical" aria-controls="viewport reader"></div><aside id="reader" aria-label="Proof explorer"><div class="search-bar"><label for="search">Search declarations</label><div><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search Lean names" autocomplete="off"><kbd>/</kbd></div></div><div id="panel">{overview}</div></aside></div><p id="status" class="sr" role="status"></p><noscript><p>The interactive map requires JavaScript. {link(BROWSE, "Browse the proof, the Lean source and the final theorems")}.</p></noscript></main>'''
     put(
         "index.html",
         page(
@@ -174,8 +210,9 @@ def main():
     pins = json.loads((site / "data/time-map/pins.json").read_bytes())
     release = json.loads((site / "data/time-map/release.json").read_bytes())
     source_counts = release["sourceCoverage"]
+    changes = history_descriptions(site / "data", pins, source_counts)
     tbl = []
-    for row in sorted(pins["snapshots"], key=lambda r: r["day"]):
+    for row in sorted(pins["snapshots"], key=lambda r: (r["day"], r["committedAt"])):
         p = row["pin"]
         ext = row.get("kind") == "external"
         repo = ix["artifact"]["repository"] if ext else pins["repository"]
@@ -187,8 +224,10 @@ def main():
             "/" + row["edition"] + "/src" if ext else "/src"
         )
         label = row["label"]
+        if label.startswith(row["day"]):
+            label = ("Readable edition" if row["family"] == "readable" else "Daily snapshot") + label[len(row["day"]):]
         tbl.append(
-            f"<tr><td>{es(row['day'])}</td><td>{es(label)}</td><td>{link(url, sha[:8])}</td><td>{format(n, ',') if n is not None else '—'}</td></tr>"
+            f"<tr><td>{es(row['day'])}</td><td>{es(label)}</td><td>{es(changes[p])}</td><td>{link(url, sha[:8])}</td><td>{format(n, ',') if n is not None else '—'}</td></tr>"
         )
 
     def article(title, lead, sections):
@@ -201,7 +240,19 @@ def main():
             + "</main>"
         )
 
-    history = f'<p>The original submission and its dated community revisions used different source trees. The register also preserves the readable edition, proposed simplifications and the two Sernau editions. A source commit may contain both the readable and condensed projects. Each link below opens its recorded tree.</p><div class="table-scroll"><table><thead><tr><th>Date</th><th>Recorded edition</th><th>Source</th><th>Written commands</th></tr></thead><tbody>{"".join(tbl)}</tbody></table></div>'
+    baseline_day = next(r["day"] for r in pins["snapshots"] if r["pin"] == pins["baseline"])
+    milestones = [
+        ("b83186fc", "The archive on the first map", f"The first explorer placed declarations from the {baseline_day} submission on the original arXiv map. Readers could follow a point to its Lean source and use the surrounding papers to identify the subject."),
+        ("af2a8e5d", "Daily snapshots and source editions", "As the community removed unused declarations and shortened proofs, the atlas recorded the code at successive commits. Daily comparisons tracked removals and edits. Separate editions let readers inspect a proposed simplification alongside the code from which it started."),
+        ("2e8667e6", "June Sky", "A second embedding arranged arXiv titles and abstracts on a new map. Papers shared by the two embeddings gave the Lean declarations common reference points, so that readers could switch backgrounds and follow the same argument."),
+        ("63416f8c", "The readable and compact editions", "The atlas added both of Sernau’s Lean source trees. The trees share a Git commit and have distinct source paths. Each has its own declaration register and map links."),
+        (rev, "The condensed proof and its write-up", "Both maps now open on the compact tree. Group colours identify the best-represented chapter among their assigned declarations. Selecting a declaration opens its source lines and links to its available statement, structured proof and PDF passage."),
+    ]
+    timeline = []
+    for commit, title, description in milestones:
+        full, day = subprocess.check_output(["git", "-C", str(site), "show", "-s", "--format=%H%n%as", commit], text=True).splitlines()
+        timeline.append(f'<li><strong>{es(title)}</strong><p>{es(description)}</p>{link(COMMIT + full, day + " · " + full[:7])}</li>')
+    history = f'<p>Each row identifies a source tree. The table distinguishes merged work, proposals and earlier captures on the same day. The totals count written commands in each recorded tree.</p><div class="table-scroll"><table><thead><tr><th>Date</th><th>Recorded edition</th><th>What changed</th><th>Source</th><th>Written commands</th></tr></thead><tbody>{"".join(tbl)}</tbody></table></div>'
     put(
         "daily.html",
         page(
@@ -210,6 +261,7 @@ def main():
                 "History",
                 "Follow the source from the original submission through the community revisions to the condensed proof.",
                 [
+                    ("How the atlas changed", '<ol class="atlas-history">' + "".join(timeline) + "</ol>"),
                     ("Source editions", history),
                     (
                         "The current atlas",
@@ -231,7 +283,7 @@ def main():
         ),
         (
             "Where declarations sit",
-            f"<p>The explorer combines {counts['commands']:,} earlier plotted commands with the {counts['directory']:,} declarations in the write-up index. Its {counts['plotted']:,} entries share {counts['anchors']} reference papers. Types, explicit source identifiers, neighbouring source declarations and imported modules provide different kinds of placement evidence. Each card names its basis. A subject position helps locate related material; a source reference can be inspected in the code.</p><p>The eight chapter colours follow the write-up. Grey marks background or uncatalogued commands. A group takes its most frequent chapter colour, including grey. Zoom separates individual declarations. Their display offsets stay fixed in world coordinates.</p><p>{index_link} · {link(tree, 'Pinned Lean source')} · {link('data/time-map/external/verification.json', 'Earlier placement audit')}</p>",
+            f"<p>The explorer combines {counts['commands']:,} earlier plotted commands with the {counts['directory']:,} declarations in the write-up index. Its {counts['plotted']:,} entries share {counts['anchors']} reference papers. Types, explicit source identifiers, neighbouring source declarations and imported modules provide different kinds of placement evidence. Each card names its basis. A subject position helps locate related material; a source reference can be inspected in the code.</p><p>The eight chapter colours follow the write-up. Grey marks background or uncatalogued commands. A group takes the colour of its most frequent assigned chapter. Ties use chapter order. A group is grey when all its declarations are background. Hover over a group or open it to see the counts. Zoom separates individual declarations. Their display offsets stay fixed in world coordinates.</p><p>{index_link} · {link(tree, 'Pinned Lean source')} · {link('data/time-map/external/verification.json', 'Earlier placement audit')}</p>",
         ),
         (
             "Credits and licences",

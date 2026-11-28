@@ -323,7 +323,7 @@ async function start() {
       .querySelector("h1")
       .insertAdjacentHTML(
         "afterend",
-        `<p>${link("https://arxiv.org/abs/" + a.paper, a.title)}</p><button class="back" data-zoom-anchor="${group.anchor}">Zoom to this paper</button>`,
+        `<p class="dim">${esc(group.split)}</p><p>${link("https://arxiv.org/abs/" + a.paper, a.title)}</p><button class="back" data-zoom-anchor="${group.anchor}">Zoom to this paper</button>`,
       );
   }
   function showGroup(hit) {
@@ -334,7 +334,7 @@ async function start() {
     sky.redraw();
     address();
     view = "group";
-    group = { anchor: hit.anchor, ids: Array.from(hit.ids) };
+    group = { anchor: hit.anchor, ids: Array.from(hit.ids), split: sky.chapterSplit(hit.counts) };
     renderGroup();
     scrollPanel(true);
   }
