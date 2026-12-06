@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-05T08:04:46Z",
+  "asOf": "2026-12-06T07:50:53Z",
   "days": [
     {
       "date": "2026-11-20",
@@ -272,7 +272,7 @@
     },
     {
       "date": "2026-12-05",
-      "final": false,
+      "final": true,
       "mirror": {
         "commit": "179fd6fe6f08a391c208fc93aab1328548499bf7",
         "committedAt": "2026-11-20T17:39:44Z",
@@ -287,6 +287,25 @@
         "changeInReportedValues": {},
         "evidence": "evidence/site-9b749810acab55392acffbdeb0a2c2b5d849a44d4c3f08b1c881539092c56b70.json",
         "previousEvidence": "evidence/site-860a8d703380332bd3d76690ed4910e9649cb3f03d3576648cf3f93999f867c7.json"
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "final": false,
+      "mirror": {
+        "commit": "179fd6fe6f08a391c208fc93aab1328548499bf7",
+        "committedAt": "2026-11-20T17:39:44Z",
+        "equalsSubmission": true,
+        "sourceTree": "b41b516b1f7baee4d83ced235ecc71fd43c97695",
+        "sourceUrl": "https://github.com/Reen-Ai-H/riemann-hypothesis-lean-zh/tree/179fd6fe6f08a391c208fc93aab1328548499bf7/src"
+      },
+      "mirrorChange": null,
+      "observation": "evidence/observation-b1bd308a279379c54aa76711fb9d3fbb25fd5eea62b978f7361ed71478e3e134.json",
+      "opened": [],
+      "siteMetricsChange": {
+        "changeInReportedValues": {},
+        "evidence": "evidence/site-fd969565ffced991c28c99e6a1b093eb37a6f8aa8fd400bae4cffc41e538a482.json",
+        "previousEvidence": "evidence/site-9b749810acab55392acffbdeb0a2c2b5d849a44d4c3f08b1c881539092c56b70.json"
       }
     }
   ],
@@ -309,6 +328,7 @@
     "evidence/observation-a7f02427229a97cb73cbdf7f0d3b6afd57f135536a7bac13797c0115d47fbc76.json",
     "evidence/observation-aa2902588b01ca7a577b5bc72b3b5a50ce2f29d6517f2503bdfc481c4ee911fb.json",
     "evidence/observation-ae80867086a5c6fe9918bdc50a891ffc58273791ede83c7568d2e6442fcc632f.json",
+    "evidence/observation-b1bd308a279379c54aa76711fb9d3fbb25fd5eea62b978f7361ed71478e3e134.json",
     "evidence/observation-d7e9bd2a1e21d1085d1c9715f57fa29f7c5a6b5f4cf05e0d4bfb876437fc0a48.json",
     "evidence/observation-e4566e1fba34ea3150e3ff99eb86fc6009190b7f990d42fd78871403752fa5b5.json",
     "evidence/observation-ee123af2709ce50244b3c21832b733ee3b723c385f5ce81602877bd081c99102.json",
@@ -351,10 +371,10 @@
   "schema": 1,
   "site": {
     "contributorAccountLinked": false,
-    "evidence": "evidence/site-9b749810acab55392acffbdeb0a2c2b5d849a44d4c3f08b1c881539092c56b70.json",
+    "evidence": "evidence/site-fd969565ffced991c28c99e6a1b093eb37a6f8aa8fd400bae4cffc41e538a482.json",
     "guide": "https://riemann.verifytask.cn/riemann/",
     "mirrorLinked": false,
-    "observedAt": "2026-12-05T08:04:48Z",
+    "observedAt": "2026-12-06T07:50:55Z",
     "reportedApproxLines": null,
     "reportedArchiveBytes": null,
     "reportedFiles": null,
