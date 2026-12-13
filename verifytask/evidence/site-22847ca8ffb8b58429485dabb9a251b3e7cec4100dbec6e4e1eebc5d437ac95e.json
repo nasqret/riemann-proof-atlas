@@ -1,0 +1,39 @@
+{
+  "pages": {
+    "guide": {
+      "canonical": null,
+      "downloads": [],
+      "githubLinks": [
+        "https://github.com/Osgood001/riemann-hypothesis",
+        "https://github.com/lsernau/grh-lean"
+      ],
+      "sha256": "fbc7756758605a9e722a8e708cb8f8bee8d434dd52376de9597761bb971c4fb7",
+      "url": "https://riemann.verifytask.cn/riemann/"
+    },
+    "home": {
+      "canonical": null,
+      "downloads": [],
+      "githubLinks": [
+        "https://github.com/Osgood001/riemann-hypothesis",
+        "https://github.com/lsernau/grh-lean"
+      ],
+      "sha256": "821513eb35af00eedea44f7398c33d3a23e5515fb51f61eee6b5eff8173743fe",
+      "url": "https://riemann.verifytask.cn/"
+    },
+    "sources": {
+      "canonical": null,
+      "downloads": [],
+      "githubLinks": [
+        "https://github.com/Osgood001/riemann-hypothesis",
+        "https://github.com/lsernau/grh-lean"
+      ],
+      "sha256": "fbc7756758605a9e722a8e708cb8f8bee8d434dd52376de9597761bb971c4fb7",
+      "url": "https://riemann.verifytask.cn/riemann/sources/"
+    }
+  },
+  "reported": {
+    "reportedApproxLines": null,
+    "reportedArchiveBytes": null,
+    "reportedFiles": null
+  }
+}
