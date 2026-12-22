@@ -3,8 +3,8 @@
   "repository": "leanprover-community/riemann-hypothesis",
   "branch": "main",
   "baseline": "47fcde57c49eedd5a6352f4c8745d30bebbe4b0b",
-  "capturedAt": "2026-12-21T05:56:02Z",
-  "observedTip": "e4c51f63647fd340b15d335fee469aa5e59cf9f3",
+  "capturedAt": "2026-12-22T06:52:56Z",
+  "observedTip": "cd181234705059a5719c24808d66945e79a23cab",
   "days": [
     {
       "day": "2026-11-25",
@@ -334,11 +334,24 @@
     },
     {
       "day": "2026-12-21",
-      "pin": "e4c51f63647fd340b15d335fee469aa5e59cf9f3",
-      "closed": false,
+      "pin": "cd181234705059a5719c24808d66945e79a23cab",
+      "closed": true,
       "captures": [
         {
           "pin": "e4c51f63647fd340b15d335fee469aa5e59cf9f3"
+        },
+        {
+          "pin": "cd181234705059a5719c24808d66945e79a23cab"
+        }
+      ]
+    },
+    {
+      "day": "2026-12-22",
+      "pin": "cd181234705059a5719c24808d66945e79a23cab",
+      "closed": false,
+      "captures": [
+        {
+          "pin": "cd181234705059a5719c24808d66945e79a23cab"
         }
       ]
     }
@@ -531,6 +544,10 @@
     "e4c51f63647fd340b15d335fee469aa5e59cf9f3": {
       "sourceTree": "3d275b068b473d5b3841d15dbbb3b128ee6e48a4",
       "committedAt": "2026-12-20T23:53:51Z"
+    },
+    "cd181234705059a5719c24808d66945e79a23cab": {
+      "sourceTree": "94ecdd57ece854f861651982edabff58948fbd4b",
+      "committedAt": "2026-12-21T18:25:13Z"
     }
   }
 }
