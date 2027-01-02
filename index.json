@@ -892,12 +892,27 @@
       "pin": "0ca81d6329f57a9987329221c974350bdc370e4d",
       "before": "0ca81d6329f57a9987329221c974350bdc370e4d",
       "comparison": "0ca81d6329f57a9987329221c974350bdc370e4d..0ca81d6329f57a9987329221c974350bdc370e4d",
-      "closed": false,
+      "closed": true,
       "captures": [
         {
           "pin": "0ca81d6329f57a9987329221c974350bdc370e4d",
           "comparison": "0ca81d6329f57a9987329221c974350bdc370e4d..0ca81d6329f57a9987329221c974350bdc370e4d",
           "observedAt": "2027-01-01T07:17:32Z"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "day": "2027-01-02",
+      "pin": "0ca81d6329f57a9987329221c974350bdc370e4d",
+      "before": "0ca81d6329f57a9987329221c974350bdc370e4d",
+      "comparison": "0ca81d6329f57a9987329221c974350bdc370e4d..0ca81d6329f57a9987329221c974350bdc370e4d",
+      "closed": false,
+      "captures": [
+        {
+          "pin": "0ca81d6329f57a9987329221c974350bdc370e4d",
+          "comparison": "0ca81d6329f57a9987329221c974350bdc370e4d..0ca81d6329f57a9987329221c974350bdc370e4d",
+          "observedAt": "2027-01-02T06:49:02Z"
         }
       ],
       "changes": []
@@ -2414,6 +2429,6 @@
     }
   },
   "external": "verifytask/index.json",
-  "capturedAt": "2027-01-01T07:17:32Z",
+  "capturedAt": "2027-01-02T06:49:02Z",
   "observedTip": "0ca81d6329f57a9987329221c974350bdc370e4d"
 }
